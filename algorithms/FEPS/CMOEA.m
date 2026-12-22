@@ -5,7 +5,6 @@ classdef CMOEA < ALGORITHM
 %   8..14 = [VR, c, tempRaw, tempClamped, sizePrev, logTerm, stallFlag]
 %   tempRaw/logTerm/stallFlag 为夹取前目标规模、对数项、停滞分支标志；
 %   预热期（gen<=last_gen）无更新，第 8..14 列为 NaN。
-%   备份：/tmp/opencode/CMOEA.m.bak-20260922
 
 
     methods
@@ -43,7 +42,7 @@ classdef CMOEA < ALGORITHM
             score =0;
 
             %% Optimization
-            while Algorithm.NotTerminated2(MP,DP)
+            while Algorithm.NotTerminated(MP)
 
                 ideal_points(gen,:) = min(MP.objs,[],1);
                 nadir_points(gen,:) = max(MP.objs,[],1);
@@ -60,21 +59,17 @@ classdef CMOEA < ALGORITHM
                     VR = calc_maxchange(ideal_points,nadir_points,gen,last_gen);
                     VR2 = calc_maxchange(ideal_points2,nadir_points2,gen,last_gen);
 
-                    disp(ideal_points(gen,:));
-                    disp(ideal_points2(gen,:));
                     %更新辅助种群大小
                     logTerm = log2((1+CR)*(1+VR2)/(1+FR/2));  % [LOG-ONLY]
                     tempRaw = ceil(size*logTerm*c);            % [LOG-ONLY] 夹取前目标规模
                     temp = tempRaw;
 
-                    disp((1+CR)*(1+VR2)/(1+FR));
                     if temp < 5
                         temp = 5;
                     elseif temp > Problem.N
                         temp = Problem.N;
                     end
                     size = ceil(size*0.7+temp*0.3);
-                    disp(size);
                     if VR2 < a2 && VR < a2
                         c = 1 - Problem.FE/Problem.maxFE;  % [LOG-ONLY] stallFlag
                         stallFlag = 1;
@@ -104,13 +99,6 @@ classdef CMOEA < ALGORITHM
                 if Problem.FE >= Problem.maxFE
                     Algorithm.metric.traj = vec_size;
                 end
-                % if mod(gen,60)==0
-                %     filename = sprintf('Result_gen_%04d.csv', gen);
-                %     writematrix(UP.objs,filename);
-                % end
-                % if Problem.FE >= Problem.maxFE
-                %     writematrix(vec_size,'C:\Code\res\size.csv');
-                % end
 
             end
         end
